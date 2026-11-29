@@ -1,0 +1,109 @@
+/* Calm & Minimal design tokens. Day is the default; night is applied with data-theme="night" on <html>. */
+:root {
+  color-scheme: light;
+
+  --bg: #f5f6fa;
+  --surface: #ffffff;
+  --card: #f1f2f6;
+  --chrome: #eceef3;
+  --ink: #1b1f2a;
+  --muted: #5b6474;
+
+  --accent: #4f46e5;
+  --on-accent: #ffffff;
+  --soft: #eae9fe;
+  --soft-ink: #3730a3;
+  --link: #4f46e5;
+  --brand-panel: #4f46e5;
+
+  --warm: #fde9c8;
+  --warm-ink: #8a5a00;
+  --ok-bg: #dcfce7;
+  --ok-ink: #166534;
+  --ok: #047857;
+  --err: #b91c1c;
+  --online: #16a34a;
+  --idle: #9ca3af;
+
+  --border: rgba(20, 24, 40, 0.06);
+  --field-line: rgba(20, 24, 40, 0.5);
+  --shadow: 0 12px 32px rgba(20, 24, 40, 0.08);
+  --shadow-lg: 0 16px 40px rgba(20, 24, 40, 0.12);
+  --shadow-sm: 0 1px 2px rgba(20, 24, 40, 0.08);
+  --accent-shadow: 0 8px 20px rgba(79, 70, 229, 0.28);
+  --overlay: rgba(15, 17, 23, 0.45);
+  --nav-bg: rgba(245, 246, 250, 0.9);
+
+  --handle: #d9dce5;
+  --track: #d9dce5;
+  --dot-off: #d9dce5;
+  --logo-ring: transparent;
+
+  /* Avatar tints */
+  --amber-bg: #fde9c8;
+  --amber-ink: #8a5a00;
+  --green-bg: #dcfce7;
+  --green-ink: #166534;
+  --indigo-bg: #e0e7ff;
+  --indigo-ink: #3730a3;
+  --pink-bg: #fce7f3;
+  --pink-ink: #9d174d;
+
+  --radius-sm: 12px;
+  --radius: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+}
+
+:root[data-theme='night'] {
+  color-scheme: dark;
+
+  --bg: #0f1117;
+  --surface: #181b23;
+  --card: #20242e;
+  --chrome: #13151b;
+  --ink: #e8eaf0;
+  --muted: #a0a7b5;
+
+  --accent: #818cf8;
+  --on-accent: #0f1117;
+  --soft: #262a4a;
+  --soft-ink: #c7d2fe;
+  --link: #a5b4fc;
+  --brand-panel: #4f46e5;
+
+  --warm: #3a2f1c;
+  --warm-ink: #fcd9a1;
+  --ok-bg: #123326;
+  --ok-ink: #6ee7b7;
+  --ok: #6ee7b7;
+  --err: #fca5a5;
+  --online: #34d399;
+  --idle: #6b7280;
+
+  --border: rgba(255, 255, 255, 0.08);
+  --field-line: rgba(255, 255, 255, 0.35);
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.5);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --accent-shadow: 0 8px 20px rgba(129, 140, 248, 0.25);
+  --overlay: rgba(0, 0, 0, 0.6);
+  --nav-bg: rgba(15, 17, 23, 0.88);
+
+  --handle: #3a3f4c;
+  --track: #6b7280;
+  --dot-off: #646a78;
+  --logo-ring: #e8eaf0;
+
+  --amber-bg: #3a2f1c;
+  --amber-ink: #fcd9a1;
+  --green-bg: #163323;
+  --green-ink: #86efac;
+  --indigo-bg: #262a4a;
+  --indigo-ink: #c7d2fe;
+  --pink-bg: #3b1e2c;
+  --pink-ink: #f9a8d4;
+}

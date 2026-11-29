@@ -1,0 +1,583 @@
+/* ---------- Shell ---------- */
+.app {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+}
+.app__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 72px; /* room for the bottom nav on phones */
+}
+.app--desktop .app__main {
+  height: 100vh;
+  height: 100dvh;
+  padding-bottom: 0;
+  overflow-y: auto;
+}
+.app-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 64px;
+  padding: 10px 12px 10px 16px;
+  background: var(--nav-bg);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 1px 0 var(--border);
+}
+.app-header__title {
+  flex: 1;
+  min-width: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+.app-header__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.app-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 8;
+}
+
+/* ---------- Desktop sidebar ---------- */
+.sidebar {
+  flex: 0 0 320px;
+  height: 100vh;
+  height: 100dvh;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 16px 0;
+  background: var(--surface);
+  box-shadow: 1px 0 0 var(--border);
+}
+.status-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--card);
+}
+.status-card > span,
+.away-status > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+}
+.status-card strong,
+.away-status strong {
+  font-size: 15px;
+}
+.status-card--on,
+.away-status--on {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: var(--accent-shadow);
+}
+.sidebar__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sidebar__link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+}
+.sidebar__link:hover {
+  color: var(--ink);
+}
+.sidebar__link.active {
+  background: var(--soft);
+  color: var(--soft-ink);
+}
+.sidebar__chats {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0 -16px;
+  padding: 4px 16px 16px;
+  box-shadow: 0 -1px 0 var(--border);
+}
+.sidebar__label {
+  display: block;
+  margin: 12px 4px 10px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 40px 24px;
+  text-align: center;
+}
+.empty-state h2 {
+  margin: 6px 0 0;
+}
+.empty-state p {
+  margin: 0;
+  max-width: 320px;
+}
+.empty-state__icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--soft-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---------- Chat list ---------- */
+.chat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 16px;
+}
+.sidebar .chat-list {
+  padding: 0;
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--muted);
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  outline: none;
+}
+.chat-list__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.chat-list__items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.chat-list__empty {
+  padding: 16px 4px;
+  font-size: 14px;
+}
+.chat-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: var(--radius);
+  color: inherit;
+  text-decoration: none;
+}
+.chat-row:hover {
+  background: var(--card);
+}
+.chat-row.active {
+  background: var(--soft);
+}
+.chat-row__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.chat-row__top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.chat-row__time {
+  font-size: 12px;
+}
+.chat-row__preview {
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chat-row__ai {
+  margin-right: 6px;
+  color: var(--link);
+  font-weight: 700;
+}
+
+/* ---------- Chat ---------- */
+.chat {
+  height: 100vh;
+  height: 100dvh;
+  margin-bottom: -72px; /* chat hides the bottom nav */
+}
+.app--desktop .chat {
+  height: 100%;
+  margin-bottom: 0;
+}
+.chat__who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+}
+.chat__who > span:last-child {
+  display: flex;
+  flex-direction: column;
+}
+.chat__presence {
+  font-size: 12px;
+  font-weight: 500;
+}
+.app--desktop .chat__back {
+  display: none;
+}
+.offline-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 16px 0;
+  padding: 10px 10px 10px 16px;
+  border-radius: var(--radius);
+  background: var(--soft);
+  color: var(--soft-ink);
+  font-size: 14px;
+}
+.chat__thread {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+}
+.chat__date {
+  align-self: center;
+}
+.chat__empty {
+  margin: auto;
+}
+.composer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  background: var(--surface);
+  box-shadow: 0 -1px 0 var(--border);
+}
+.composer__input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+}
+.composer__send {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border: none;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.composer__send:disabled {
+  opacity: 0.5;
+}
+
+/* ---------- Offline mode ---------- */
+.away,
+.catch-up {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.away-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.away-section h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.away-section > p {
+  margin: 4px 0 12px;
+  font-size: 14px;
+}
+.note-list,
+.file-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 6px 6px 16px;
+  font-size: 15px;
+}
+.note-add {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.note-add .field__input {
+  flex: 1;
+  min-width: 0;
+}
+.file-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  font-size: 15px;
+}
+.file-row strong {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.file-row__icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--soft);
+  color: var(--soft-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.away-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* ---------- Catch up ---------- */
+.catch-up__summary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.catch-up__summary h2 {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: -0.4px;
+}
+.catch-up__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.catch-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+}
+.catch-card p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.catch-card__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.catch-card__head strong {
+  flex: 1;
+}
+.catch-card__open {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+/* ---------- Dialogs ---------- */
+.profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding-top: 8px;
+}
+.profile__photo {
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: var(--shadow);
+}
+.profile__name {
+  font-size: 20px;
+}
+.profile__info {
+  width: 100%;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.profile__info div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  font-size: 14px;
+}
+.profile__info dd {
+  margin: 0;
+  font-weight: 600;
+}
+.profile__actions,
+.logout__actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.settings__row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.settings__label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 600;
+}
+.settings input[type='range'] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.contacts__add {
+  display: flex;
+  gap: 8px;
+}
+.contacts__add .field__input {
+  flex: 1;
+  min-width: 0;
+}
+.contacts__list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.contacts__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 4px;
+}
+.contacts__row strong {
+  flex: 1;
+}
+.contacts__row .muted {
+  font-size: 13px;
+}
+
+@media (min-width: 900px) {
+  .away,
+  .catch-up {
+    padding: 28px 32px;
+  }
+  .logout__actions {
+    flex-direction: row;
+  }
+}

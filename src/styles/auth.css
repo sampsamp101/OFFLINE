@@ -1,0 +1,120 @@
+.auth {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+}
+.auth__brand {
+  display: none;
+}
+.auth__panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.auth__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+}
+.auth__form-wrap {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 8px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.auth__head h1 {
+  margin: 0 0 6px;
+  font-size: 28px;
+  letter-spacing: -0.6px;
+}
+.auth__head p {
+  margin: 0;
+  line-height: 1.5;
+}
+.auth__form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.auth__form .status-msg {
+  margin: 0;
+}
+.auth__links {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -6px;
+}
+.btn--link {
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  align-self: center;
+}
+.auth__footer {
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+}
+.auth__footer a {
+  color: var(--link);
+  font-weight: 600;
+}
+.auth__back {
+  align-self: center;
+  font-size: 14px;
+  text-decoration: none;
+}
+.sheet__lead {
+  margin: 0;
+  line-height: 1.5;
+}
+
+@media (min-width: 900px) {
+  .auth__brand {
+    flex: 0 0 44%;
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 40px 48px;
+    background: var(--brand-panel);
+    color: #fff;
+  }
+  .auth__brand .logo {
+    color: #fff;
+  }
+  .auth__pitch h2 {
+    margin: 0 0 14px;
+    font-size: 36px;
+    line-height: 1.15;
+    letter-spacing: -0.8px;
+  }
+  .auth__pitch p {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.85);
+  }
+  .auth__quote {
+    align-self: flex-start;
+    padding: 12px 16px;
+    border-radius: 16px 4px 16px 16px;
+    background: rgba(255, 255, 255, 0.16);
+    font-weight: 600;
+  }
+  .auth__mobile-logo {
+    visibility: hidden;
+  }
+  .auth__top {
+    padding: 24px 32px;
+  }
+  .auth__form-wrap {
+    margin: auto;
+    padding-bottom: 64px;
+  }
+}

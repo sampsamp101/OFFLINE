@@ -1,32 +1,32 @@
-# React + TypeScript + Vite
+# Offline Project
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A worldwide chat app that keeps your conversations going while you're offline.
 
-Currently, two official plugins are available:
+## Overview
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+You can't always reply right away. Offline Project answers for you while you're away, so the people messaging you still get an instant response.
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Instant replies while you're offline.** When someone messages you and you're away, they get a reply right away instead of waiting.
+- **Shared information.** Upload files and information you want others to see while you're offline, such as your availability, FAQs or documents.
+- **Worldwide chat.** Message anyone, anywhere.
 
-## Expanding the Oxlint configuration
+## How it works
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+1. Set up your profile and upload the files and information you want to share.
+2. When you go offline, the app handles incoming messages for you.
+3. Contacts get instant replies based on what you've shared.
+4. When you come back online, you pick up the conversation.
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
+## Getting started
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+_Coming soon: setup and installation instructions._
+
+## Roadmap
+
+_Coming soon._
+
+## License
+
+_To be decided._
