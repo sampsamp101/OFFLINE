@@ -12,7 +12,7 @@ import { AppContext, type AppContextValue, type ModalName } from './context'
 export function AppLayout() {
   const isDesktop = useIsDesktop()
   const { pathname } = useLocation()
-  const [offline, setOffline] = useState(true)
+  const [offline, setOffline] = useState(false)
   const [modal, setModal] = useState<ModalName | null>(null)
   const value = useMemo<AppContextValue>(
     () => ({ offline, setOffline, modal, openModal: setModal, closeModal: () => setModal(null) }),
