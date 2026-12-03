@@ -21,18 +21,14 @@ export function LoginPage() {
       setError('Ensure email and password are filled in!')
       return
     }
-
-    const { data, error } = await supabase.auth.signInWithPassword({
+    const { error } = await supabase.auth.signInWithPassword({
       email: email.trim(),
       password,
     })
-
     if (error){
       setError(error.message);
       return;
     }
-    
-    console.log(data.user,data.session);
     navigate('/app')
   }
 

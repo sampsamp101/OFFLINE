@@ -51,7 +51,6 @@ function ChatThread({ contact }: { contact: Contact }) {
   const [ids, setIds] = useState<{ me: string; them: string } | null>(null)
   // The live channel for this chat, kept so `send` can use it.
   const chatRef = useRef<ReturnType<typeof joinChat> | null>(null)
-
   // Load the saved conversation when the chat opens.
   useEffect(() => {
     let cancelled = false
@@ -86,7 +85,6 @@ function ChatThread({ contact }: { contact: Contact }) {
       })
     }
     load()
-
     // Leaving this chat: hang up the channel.
     return () => {
       cancelled = true
@@ -113,7 +111,6 @@ function ChatThread({ contact }: { contact: Contact }) {
       return
     }
     setMessages((m) => [...m, toMessage(data, ids.me)])
-    // Saved, so now tell the other window.
     chatRef.current?.send({ id: data.id, text: data.text, senderId: data.sender_id, sentAt: data.created_at })
   }
 
@@ -175,11 +172,9 @@ function ChatThread({ contact }: { contact: Contact }) {
         </label>
         <input id="composer-input" className="composer__input" placeholder="Type a message" value={draft} onChange={(e) => setDraft(e.target.value)} />
         
-        
         <button type="submit" className="composer__send" aria-label="Send" disabled={!draft.trim()} >
           <Icon name="send" size={18} />
         </button>
-
 
       </form>
 

@@ -159,6 +159,12 @@
   border-radius: 50%;
   font-weight: 700;
 }
+.avatar__img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
 .avatar--amber {
   background: var(--amber-bg);
   color: var(--amber-ink);

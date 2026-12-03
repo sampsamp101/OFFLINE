@@ -12,7 +12,6 @@ export function useMediaQuery(query: string): boolean {
   )
 }
 
-/** Matches the design's switch from the phone layout to the web layout. */
 export function useIsDesktop(): boolean {
   return useMediaQuery('(min-width: 900px)')
 }

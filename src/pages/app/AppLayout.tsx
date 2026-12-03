@@ -8,7 +8,6 @@ import { useIsDesktop } from '../../hooks/useMediaQuery'
 import { AppModals } from './AppModals'
 import { ChatList } from './ChatList'
 import { AppContext, type AppContextValue, type ModalName } from './context'
-import '../../lib/chat' // TEMP: dev console test for Realtime chat
 
 export function AppLayout() {
   const isDesktop = useIsDesktop()
