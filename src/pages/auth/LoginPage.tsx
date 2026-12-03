@@ -5,24 +5,34 @@ import { Sheet } from '../../components/Sheet'
 import { PasswordField, TextField } from '../../components/TextField'
 import { useIsDesktop } from '../../hooks/useMediaQuery'
 import { AuthLayout } from './AuthLayout'
-
-type Recover = 'user' | 'password' | null
+import { supabase } from '../../lib/supabase'
 
 export function LoginPage() {
   const navigate = useNavigate()
   const isDesktop = useIsDesktop()
-  const [username, setUsername] = useState('')
+  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
-  const [recover, setRecover] = useState<Recover>(null)
+  const [recover, setRecover] = useState(false)
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
-    if (!username.trim() || !password) {
-      setError('Ensure user and password is filled in!')
+    if (!email.trim() || !password) {
+      setError('Ensure email and password are filled in!')
       return
     }
-    setError('')
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    })
+
+    if (error){
+      setError(error.message);
+      return;
+    }
+    
+    console.log(data.user,data.session);
     navigate('/app')
   }
 
@@ -32,7 +42,7 @@ export function LoginPage() {
       subtitle="Log in to see what your AI said while you were away."
       footer={
         <>
-          New to Offline? <Link to="/signup">Create an account</Link>
+          New to Offreply? <Link to="/signup">Create an account</Link>
         </>
       }
     >
@@ -41,15 +51,12 @@ export function LoginPage() {
         Continue with Google
       </button>
       <div className="divider-or">or</div>
-
+      
       <form className="auth__form" onSubmit={submit} noValidate>
-        <TextField label="Username" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} />
+        <TextField label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         <PasswordField label="Password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         <div className="auth__links">
-          <button type="button" className="btn--link" onClick={() => setRecover('user')}>
-            Forgot username?
-          </button>
-          <button type="button" className="btn--link" onClick={() => setRecover('password')}>
+          <button type="button" className="btn--link" onClick={() => setRecover(true)}>
             Forgot password?
           </button>
         </div>
@@ -63,39 +70,33 @@ export function LoginPage() {
         </button>
       </form>
 
-      {recover && <RecoverSheet kind={recover} centered={isDesktop} onClose={() => setRecover(null)} />}
+      {recover && <RecoverSheet centered={isDesktop} onClose={() => setRecover(false)} />}
     </AuthLayout>
   )
 }
 
-function RecoverSheet({ kind, centered, onClose }: { kind: 'user' | 'password'; centered: boolean; onClose: () => void }) {
+function RecoverSheet({ centered, onClose }: { centered: boolean; onClose: () => void }) {
   const [email, setEmail] = useState('')
-  const [user, setUser] = useState('')
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
 
   const send = (e: FormEvent) => {
     e.preventDefault()
-    if (!email.trim() || (kind === 'password' && !user.trim())) {
-      setMsg({ ok: false, text: 'Ensure all fields are filled in!' })
+    if (!email.trim()) {
+      setMsg({ ok: false, text: 'Ensure email is filled in!' })
       return
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       setMsg({ ok: false, text: 'Ensure email is entered correctly!' })
       return
     }
-    setMsg({ ok: true, text: kind === 'user' ? 'Your username has been sent to your email.' : 'A reset link has been sent to your email.' })
+    setMsg({ ok: true, text: 'A reset link has been sent to your email.' })
   }
 
   return (
-    <Sheet title={kind === 'user' ? 'Recover user' : 'Recover password'} onClose={onClose} centered={centered}>
+    <Sheet title="Recover password" onClose={onClose} centered={centered}>
       <form className="auth__form" onSubmit={send} noValidate>
-        <p className="muted sheet__lead">
-          {kind === 'user' ? 'Enter the email you signed up with and we’ll send your username.' : 'Enter your email and username to reset your password.'}
-        </p>
+        <p className="muted sheet__lead">Enter the email you signed up with to reset your password.</p>
         <TextField label="Email" type="email" autoComplete="email" tone="card" value={email} onChange={(e) => setEmail(e.target.value)} />
-        {kind === 'password' && (
-          <TextField label="Username" autoComplete="username" tone="card" value={user} onChange={(e) => setUser(e.target.value)} />
-        )}
         {msg && (
           <p className={msg.ok ? 'status-msg status-msg--ok' : 'status-msg status-msg--err'} role="status">
             {msg.text}

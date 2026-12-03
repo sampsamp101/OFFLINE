@@ -37,7 +37,8 @@ export function ChatList() {
             </NavLink>
           </li>
         ))}
-        {shown.length === 0 && <li className="chat-list__empty muted">No chats match “{query}”.</li>}
+        {contacts.length === 0 && <li className="chat-list__empty muted">No chats yet.</li>}
+        {contacts.length > 0 && shown.length === 0 && <li className="chat-list__empty muted">No chats match “{query}”.</li>}
       </ul>
     </div>
   )

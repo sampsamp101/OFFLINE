@@ -11,10 +11,13 @@
   max-width: 1160px;
   margin: 0 auto;
   height: 64px;
-  padding: 0 16px;
+  padding: 0 12px;
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 8px;
+}
+.landing-nav__inner > .logo {
+  flex: none;
 }
 .landing-nav__links {
   display: none;
@@ -32,12 +35,34 @@
 }
 .landing-nav__actions {
   margin-left: auto;
+  flex: none;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
 }
-.landing-nav__login {
-  display: none;
+.landing-nav__actions .btn--sm {
+  padding: 0 12px;
+}
+
+/* Very small screens: keep only the logo mark so the actions never get pushed off-screen */
+@media (max-width: 379px) {
+  .landing-nav .logo__word {
+    display: none;
+  }
+}
+
+/* Roomier spacing once there's space for it */
+@media (min-width: 480px) {
+  .landing-nav__inner {
+    padding: 0 16px;
+    gap: 24px;
+  }
+  .landing-nav__actions {
+    gap: 8px;
+  }
+  .landing-nav__actions .btn--sm {
+    padding: 0 16px;
+  }
 }
 
 /* ---------- Hero ---------- */
@@ -203,8 +228,7 @@
   .landing-nav__inner {
     padding: 0 24px;
   }
-  .landing-nav__links,
-  .landing-nav__login {
+  .landing-nav__links {
     display: flex;
   }
   .hero {

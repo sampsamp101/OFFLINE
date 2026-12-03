@@ -18,7 +18,7 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
         <Logo onBrand />
         <div className="auth__pitch">
           <h2>Your friends get a reply, even when you’re away.</h2>
-          <p>Leave notes and files once. Offline handles the rest and tells you what you missed.</p>
+          <p>Leave notes and files once. Offreply handles the rest and tells you what you missed.</p>
         </div>
         <span className="auth__quote">✦ “I’m at work until 6pm. Talk then?”</span>
       </aside>

@@ -23,7 +23,7 @@ export function Logo({ to = '/', size = 32, onBrand = false }: LogoProps) {
   return (
     <Link to={to} className="logo">
       <LogoMark size={size} onBrand={onBrand} />
-      <span className="logo__word">Offline</span>
+      <span className="logo__word">Offreply</span>
     </Link>
   )
 }

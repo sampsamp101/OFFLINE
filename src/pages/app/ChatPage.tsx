@@ -1,31 +1,45 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Avatar } from '../../components/Avatar'
 import { ChatBubble } from '../../components/ChatBubble'
 import { Icon } from '../../components/Icon'
-import { CHAT_DATE, findContact, type Contact, type Message } from '../../data/mock'
+import { CHAT_DATE,type Contact, type Message } from '../../data/mock'
 import { AppHeader } from './AppHeader'
 import { useApp } from './context'
+import { supabase } from '../../lib/supabase'
+import { joinChat } from '../../lib/chat'
 
 export function ChatPage() {
   const { name } = useParams()
-  const contact = findContact(name)
-  if (!contact) {
-    return (
-      <div className="empty-state">
-        <h2>Chat not found</h2>
-        <Link to="/app" className="btn btn--primary btn--sm btn--pill">
-          Back to chats
-        </Link>
-      </div>
-    )
+  
+  const contact: Contact = {
+    name: name ?? '',
+    tint: 'indigo',
+    online: false,
+    presence: '',
+    lastTime: '',
+    preview: '',
+    handledByAI: false,
+    messages: [],
   }
-  // key resets the thread state when switching between chats
-  return <ChatThread key={contact.name} contact={contact} />
+  return <ChatThread key={name} contact={contact} />
 }
 
-function now() {
-  return new Date().toLocaleTimeString('en-GB', { hour12: false })
+interface MessageRow {
+  id: string
+  sender_id: string
+  text: string
+  created_at: string
+}
+
+// Turn a database row into the shape ChatBubble draws.
+function toMessage(row: MessageRow, myId: string): Message {
+  return {
+    id: row.id,
+    kind: row.sender_id === myId ? 'me' : 'them',
+    text: row.text,
+    time: new Date(row.created_at).toLocaleTimeString('en-GB', { hour12: false }),
+  }
 }
 
 function ChatThread({ contact }: { contact: Contact }) {
@@ -33,13 +47,74 @@ function ChatThread({ contact }: { contact: Contact }) {
   const { offline, setOffline } = useApp()
   const [messages, setMessages] = useState<Message[]>(contact.messages)
   const [draft, setDraft] = useState('')
+  // My id and the other person's id. null until they've been looked up.
+  const [ids, setIds] = useState<{ me: string; them: string } | null>(null)
+  // The live channel for this chat, kept so `send` can use it.
+  const chatRef = useRef<ReturnType<typeof joinChat> | null>(null)
 
-  const send = (e: FormEvent) => {
+  // Load the saved conversation when the chat opens.
+  useEffect(() => {
+    let cancelled = false
+
+    const load = async () => {
+      const { data: { session } } = await supabase.auth.getSession()
+      if (!session) return
+      const me = session.user.id
+
+      const { data: profile, error: profileError } = await supabase.from('profiles').select('id').eq('username', contact.name).maybeSingle()
+      if (profileError || !profile) return console.error('Unable to find user:', profileError?.message ?? contact.name)
+      const them = profile.id
+
+      // Rows I sent to them, or they sent to me, oldest first.
+      const { data, error } = await supabase
+        .from('messages')
+        .select('id, sender_id, text, created_at')
+        .or(`and(sender_id.eq.${me},receiver_id.eq.${them}),and(sender_id.eq.${them},receiver_id.eq.${me})`)
+        .order('created_at')
+      if (error) return console.error('Unable to load messages:', error.message)
+      if (cancelled) return
+
+      setIds({ me, them })
+      setMessages(data.map((row) => toMessage(row, me)))
+
+      // Both people sort the same two ids, so both build the same channel name.
+      const topic = `chat:${[me, them].sort().join(':')}`
+      chatRef.current = joinChat(topic, (message) => {
+        const incoming = toMessage({ id: message.id, sender_id: message.senderId, text: message.text, created_at: message.sentAt }, me)
+        // Add it only if it isn't on screen already.
+        setMessages((m) => (m.some((x) => x.id === incoming.id) ? m : [...m, incoming]))
+      })
+    }
+    load()
+
+    // Leaving this chat: hang up the channel.
+    return () => {
+      cancelled = true
+      chatRef.current?.leave()
+      chatRef.current = null
+    }
+  }, [contact.name])
+
+  const send = async (e: FormEvent) => {
     e.preventDefault()
     const text = draft.trim()
-    if (!text) return
-    setMessages((m) => [...m, { id: crypto.randomUUID(), kind: 'me', text, time: now() }])
+    if (!text || !ids) return
     setDraft('')
+
+    // sender_id is filled in by the table (default auth.uid()).
+    const { data, error } = await supabase
+      .from('messages')
+      .insert({ receiver_id: ids.them, text })
+      .select('id, sender_id, text, created_at')
+      .single()
+    if (error) {
+      console.error('Unable to send message:', error.message)
+      setDraft(text) // give the text back so it isn't lost
+      return
+    }
+    setMessages((m) => [...m, toMessage(data, ids.me)])
+    // Saved, so now tell the other window.
+    chatRef.current?.send({ id: data.id, text: data.text, senderId: data.sender_id, sentAt: data.created_at })
   }
 
   const goOnline = () => {
@@ -49,6 +124,7 @@ function ChatThread({ contact }: { contact: Contact }) {
 
   return (
     <div className="app-page chat">
+
       <AppHeader
         lead={
           <Link to="/app" className="icon-btn icon-btn--flat chat__back" aria-label="Back to chats">
@@ -98,10 +174,15 @@ function ChatThread({ contact }: { contact: Contact }) {
           Message {contact.name}
         </label>
         <input id="composer-input" className="composer__input" placeholder="Type a message" value={draft} onChange={(e) => setDraft(e.target.value)} />
-        <button type="submit" className="composer__send" aria-label="Send" disabled={!draft.trim()}>
+        
+        
+        <button type="submit" className="composer__send" aria-label="Send" disabled={!draft.trim()} >
           <Icon name="send" size={18} />
         </button>
+
+
       </form>
+
     </div>
   )
 }

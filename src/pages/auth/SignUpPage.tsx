@@ -5,6 +5,7 @@ import { Sheet } from '../../components/Sheet'
 import { PasswordField, TextField } from '../../components/TextField'
 import { useIsDesktop } from '../../hooks/useMediaQuery'
 import { AuthLayout } from './AuthLayout'
+import { supabase } from '../../lib/supabase'
 
 const PASSWORD_RULE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/
 const PASSWORD_MSG =
@@ -15,20 +16,45 @@ export function SignUpPage() {
   const isDesktop = useIsDesktop()
   const [form, setForm] = useState({ username: '', email: '', password: '', confirm: '' })
   const [error, setError] = useState('')
-  const [verifying, setVerifying] = useState(false)
-
+  const [verifyEmail, setVerifyEmail] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
   const set = (key: keyof typeof form) => (e: ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, [key]: e.target.value }))
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
-    const { username, email, password, confirm } = form
+    if (busy) return
+    const { password, confirm } = form
+    const username = form.username.trim()
+    const email = form.email.trim()
     let msg = ''
-    if (!username.trim() || !email.trim() || !password || !confirm) msg = 'Ensure all fields are filled in!'
+    if (!username || !email || !password || !confirm) msg = 'Ensure all fields are filled in!'
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) msg = 'Ensure email is entered correctly!'
     else if (!PASSWORD_RULE.test(password)) msg = PASSWORD_MSG
     else if (password !== confirm) msg = 'Ensure confirmation password matches the password field!'
+
     setError(msg)
-    if (!msg) setVerifying(true)
+    if (msg) return
+
+    setBusy(true)
+    const { data, error: signUpError } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { username } },
+    })
+    setBusy(false)
+
+    if (signUpError) {
+      setError(signUpError.message)
+      return
+    }
+    // With email confirmation on, Supabase returns a user with no identities for an existing email.
+    if (data.user?.identities?.length === 0) {
+      setError('An account with this email has already been registered.')
+      return
+    }
+
+    if (data.session) navigate('/app')
+    else setVerifyEmail(email)
   }
 
   return (
@@ -63,12 +89,14 @@ export function SignUpPage() {
             {error}
           </p>
         )}
-        <button type="submit" className="btn btn--primary btn--block">
-          Create account
+        <button type="submit" className="btn btn--primary btn--block" disabled={busy}>
+          {busy ? 'Creating account…' : 'Create account'}
         </button>
       </form>
 
-      {verifying && <VerifySheet email={form.email} centered={isDesktop} onClose={() => setVerifying(false)} onDone={() => navigate('/app')} />}
+      {verifyEmail && (
+        <VerifySheet email={verifyEmail} centered={isDesktop} onClose={() => setVerifyEmail(null)} onDone={() => navigate('/app')} />
+      )}
     </AuthLayout>
   )
 }
@@ -76,16 +104,35 @@ export function SignUpPage() {
 function VerifySheet({ email, centered, onClose, onDone }: { email: string; centered: boolean; onClose: () => void; onDone: () => void }) {
   const [code, setCode] = useState('')
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
+  const [busy, setBusy] = useState(false)
 
-  const verify = (e: FormEvent) => {
+  const verify = async (e: FormEvent) => {
     e.preventDefault()
+    if (busy) return
     if (!/^\d{6}$/.test(code)) {
       setMsg({ ok: false, text: 'Please enter 6 digits only' })
+      return
+    }
+
+    setBusy(true)
+    const { error } = await supabase.auth.verifyOtp({ email, token: code, type: 'email' })
+    setBusy(false)
+
+    if (error) {
+      setMsg({ ok: false, text: error.message })
       return
     }
     onDone()
   }
 
+  const resend = async () => {
+    if (busy) return
+    setBusy(true)
+    const { error } = await supabase.auth.resend({ type: 'signup', email })
+    setBusy(false)
+    setCode('')
+    setMsg(error ? { ok: false, text: error.message } : { ok: true, text: 'Six-digit code sent again.' })
+  }
   return (
     <Sheet title="Verify your email" onClose={onClose} centered={centered}>
       <form className="auth__form" onSubmit={verify} noValidate>
@@ -100,17 +147,17 @@ function VerifySheet({ email, centered, onClose, onDone }: { email: string; cent
           placeholder="6-digit code"
           maxLength={6}
           value={code}
-          onChange={(e) => setCode(e.target.value)}
+          onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
         />
         {msg && (
           <p className={msg.ok ? 'status-msg status-msg--ok' : 'status-msg status-msg--err'} role="status">
             {msg.text}
           </p>
         )}
-        <button type="submit" className="btn btn--primary btn--block">
-          Verify
+        <button type="submit" className="btn btn--primary btn--block" disabled={busy}>
+          {busy ? 'Verifying…' : 'Verify'}
         </button>
-        <button type="button" className="btn--link" onClick={() => setMsg({ ok: true, text: 'Six-digit code sent again.' })}>
+        <button type="button" className="btn--link" onClick={resend} disabled={busy}>
           Resend code
         </button>
       </form>

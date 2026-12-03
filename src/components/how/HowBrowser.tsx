@@ -13,13 +13,13 @@ export function HowBrowser({ step }: { step: number }) {
           <span />
           <span />
         </span>
-        <span className="how-browser__tab">Offline · {stepTitles[step - 1]}</span>
+        <span className="how-browser__tab">Offreply · {stepTitles[step - 1]}</span>
       </div>
       <div className="how-browser__body">
         <div className="how-browser__side">
           <span className="how-browser__brand">
             <LogoMark size={20} />
-            Offline
+            Offreply
           </span>
           {demoMenu.map((m) => (
             <span key={m} className={m === active ? 'how-browser__item how-browser__item--active' : 'how-browser__item'}>

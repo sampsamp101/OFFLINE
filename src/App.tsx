@@ -1,4 +1,8 @@
+import { useEffect } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
+import { supabase } from './lib/supabase'
+import { useAuthStore } from './stores/useAuthStore'
+import { useContactStore } from './stores/useContactStore'
 import { Landing } from './pages/Landing'
 import { AppLayout } from './pages/app/AppLayout'
 import { AwayPage } from './pages/app/AwayPage'
@@ -9,6 +13,16 @@ import { LoginPage } from './pages/auth/LoginPage'
 import { SignUpPage } from './pages/auth/SignUpPage'
 
 export default function App() {
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      const user = session?.user ?? null
+      useAuthStore.getState().setUser(user)
+      // Logged out, or a different user logged in: forget the previous user's contacts.
+      if (useContactStore.getState().ownerId !== (user?.id ?? null)) useContactStore.getState().clear()
+    })
+    return () => data.subscription.unsubscribe()
+  }, [])
+
   return (
     <Routes>
       <Route path="/" element={<Landing />} />

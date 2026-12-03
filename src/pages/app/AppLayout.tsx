@@ -8,20 +8,18 @@ import { useIsDesktop } from '../../hooks/useMediaQuery'
 import { AppModals } from './AppModals'
 import { ChatList } from './ChatList'
 import { AppContext, type AppContextValue, type ModalName } from './context'
+import '../../lib/chat' // TEMP: dev console test for Realtime chat
 
 export function AppLayout() {
   const isDesktop = useIsDesktop()
   const { pathname } = useLocation()
   const [offline, setOffline] = useState(true)
   const [modal, setModal] = useState<ModalName | null>(null)
-
   const value = useMemo<AppContextValue>(
     () => ({ offline, setOffline, modal, openModal: setModal, closeModal: () => setModal(null) }),
     [offline, modal],
   )
-
   const inChat = pathname.startsWith('/app/chat/')
-
   return (
     <AppContext.Provider value={value}>
       <div className={isDesktop ? 'app app--desktop' : 'app'}>
@@ -60,11 +58,9 @@ export function AppLayout() {
             </div>
           </aside>
         )}
-
         <main className="app__main">
           <Outlet />
         </main>
-
         {!isDesktop && !inChat && <BottomNav onContacts={() => setModal('contacts')} onProfile={() => setModal('profile')} />}
         <AppModals />
       </div>

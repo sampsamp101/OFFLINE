@@ -53,7 +53,7 @@ export function Landing() {
             <span className="pill pill--soft">✦ AI replies while you’re away</span>
             <h1 className="hero__title">Stay in touch, even when you’re offline</h1>
             <p className="hero__lead">
-              Offline replies to your friends for you, shares the files they need, and gives you a simple catch-up when you’re back.
+              Offreply replies to your friends for you, shares the files they need, and gives you a simple catch-up when you’re back.
             </p>
             <div className="hero__cta">
               <Link to="/signup" className="btn btn--primary btn--pill">
@@ -94,7 +94,7 @@ export function Landing() {
         <section id="download" className="download">
           <div className="download__card card card--raised">
             <span className="eyebrow">Download</span>
-            <h2 className="section-title">Get Offline on every device</h2>
+            <h2 className="section-title">Get Offreply on every device</h2>
             <p className="muted">Phone, tablet or computer. Your chats and offline notes stay in sync.</p>
             <div className="download__badges">
               {badges.map((b) => (
@@ -109,7 +109,7 @@ export function Landing() {
 
       <footer className="landing-footer">
         <Logo size={24} />
-        <span className="muted">© 2026 Offline</span>
+        <span className="muted">© 2026 Offreply</span>
       </footer>
     </div>
   )

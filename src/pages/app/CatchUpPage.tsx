@@ -12,7 +12,9 @@ export function CatchUpPage() {
         <section className="catch-up__summary">
           <span className="pill pill--ok">Welcome back</span>
           <h2>
-            Your AI handled {catchUpItems.length} chats. {needsYou} need{needsYou === 1 ? 's' : ''} you.
+            {catchUpItems.length === 0
+              ? 'Nothing to catch up on.'
+              : `Your AI handled ${catchUpItems.length} chat${catchUpItems.length === 1 ? '' : 's'}. ${needsYou} need${needsYou === 1 ? 's' : ''} you.`}
           </h2>
         </section>
         <ul className="catch-up__list">

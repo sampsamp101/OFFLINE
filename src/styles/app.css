@@ -564,6 +564,8 @@
   align-items: center;
   gap: 12px;
   padding: 8px 4px;
+  border-radius: var(--radius);
+  transition: background-color 0.15s;
 }
 .contacts__row strong {
   flex: 1;
@@ -571,6 +573,11 @@
 .contacts__row .muted {
   font-size: 13px;
 }
+
+.contacts__row:hover {
+  background-color: var(--green-bg);
+}
+
 
 @media (min-width: 900px) {
   .away,
