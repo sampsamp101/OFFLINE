@@ -7,7 +7,6 @@ export interface ChatPreview {
   name: string
   avatarUrl: string
   lastText: string
-
   lastAt: string
 }
 

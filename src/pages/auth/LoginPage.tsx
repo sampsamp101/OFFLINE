@@ -31,7 +31,6 @@ export function LoginPage() {
     }
     navigate('/app')
   }
-
   return (
     <AuthLayout
       title="Welcome back"

@@ -8,10 +8,11 @@ import { AppHeader } from './AppHeader'
 import { useApp } from './context'
 import { supabase } from '../../lib/supabase'
 import { joinChat } from '../../lib/chat'
+import { usePresenceStore } from '../../stores/usePresenceStore'
 
 export function ChatPage() {
-  const { name } = useParams()
   
+  const { name } = useParams()
   const contact: Contact = {
     name: name ?? '',
     tint: 'indigo',
@@ -49,6 +50,8 @@ function ChatThread({ contact }: { contact: Contact }) {
   const [draft, setDraft] = useState('')
   // My id and the other person's id. null until they've been looked up.
   const [ids, setIds] = useState<{ me: string; them: string } | null>(null)
+  // Is the other person connected? undefined until we know their id, so no dot is drawn.
+  const isOnline = usePresenceStore((s) => (ids ? s.onlineIds.includes(ids.them) : undefined))
   // The live channel for this chat, kept so `send` can use it.
   const chatRef = useRef<ReturnType<typeof joinChat> | null>(null)
   // Load the saved conversation when the chat opens.
@@ -130,10 +133,10 @@ function ChatThread({ contact }: { contact: Contact }) {
         }
         title={
           <span className="chat__who">
-            <Avatar name={contact.name} tint={contact.tint} size={38} online={contact.online} />
+            <Avatar name={contact.name} tint={contact.tint} size={38} online={isOnline} />
             <span>
               <strong>{contact.name}</strong>
-              <span className="chat__presence muted">{contact.presence}</span>
+              <span className="chat__presence muted">{isOnline !== undefined && (isOnline ? 'Online' : 'Offline')}</span>
             </span>
           </span>
         }

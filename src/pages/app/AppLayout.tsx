@@ -5,11 +5,13 @@ import { Icon } from '../../components/Icon'
 import { Logo } from '../../components/Logo'
 import { Switch } from '../../components/Switch'
 import { useIsDesktop } from '../../hooks/useMediaQuery'
+import { usePresence } from '../../hooks/usePresence'
 import { AppModals } from './AppModals'
 import { ChatList } from './ChatList'
 import { AppContext, type AppContextValue, type ModalName } from './context'
 
 export function AppLayout() {
+  usePresence()
   const isDesktop = useIsDesktop()
   const { pathname } = useLocation()
   const [offline, setOffline] = useState(false)
@@ -18,6 +20,7 @@ export function AppLayout() {
     () => ({ offline, setOffline, modal, openModal: setModal, closeModal: () => setModal(null) }),
     [offline, modal],
   )
+
   const inChat = pathname.startsWith('/app/chat/')
   return (
     <AppContext.Provider value={value}>
