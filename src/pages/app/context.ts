@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react'
 
-export type ModalName = 'profile' | 'settings' | 'contacts' | 'logout'
+export type ModalName = 'profile' | 'settings' | 'contacts' | 'archived' | 'logout'
 
 export interface AppContextValue {
   offline: boolean

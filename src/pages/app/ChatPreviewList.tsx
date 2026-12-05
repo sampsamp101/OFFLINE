@@ -1,7 +1,8 @@
 import { NavLink } from 'react-router-dom'
 import { Avatar } from '../../components/Avatar'
 import { Icon } from '../../components/Icon'
-import { useChatPreviews } from '../../hooks/useChatPreviews'
+import { archiveChat, useChatPreviews } from '../../hooks/useChatPreviews'
+import { SwipeRow } from '../../components/SwipeRow'
 import { useApp } from './context'
 
 /** Today shows the time (13:22), older messages show the date (02/12). */
@@ -41,6 +42,7 @@ export function ChatPreviewList({ query }: { query: string }) {
     <ul className="chat-list__items">
       {shown.map((p) => (
         <li key={p.id}>
+          <SwipeRow direction="left" label="Archive" onSwipe={() => archiveChat(p.id)}>
           <NavLink to={`/app/chat/${p.name}`} className="chat-row">
             <Avatar name={p.name} tint="indigo" src={p.avatarUrl} />
             <span className="chat-row__text">
@@ -51,6 +53,7 @@ export function ChatPreviewList({ query }: { query: string }) {
               <span className="chat-row__preview muted">{p.lastText || 'Say hi!'}</span>
             </span>
           </NavLink>
+          </SwipeRow>
         </li>
       ))}
       {shown.length === 0 && <li className="chat-list__empty muted">No chats match “{query}”.</li>}

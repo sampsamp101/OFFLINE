@@ -4,11 +4,37 @@ import profileUrl from '../../assets/profile.jpg'
 import { Avatar } from '../../components/Avatar'
 import { Icon } from '../../components/Icon'
 import { Sheet } from '../../components/Sheet'
+import { SwipeRow } from '../../components/SwipeRow'
 import { useIsDesktop } from '../../hooks/useMediaQuery'
+import { fetchArchived, unarchiveChat, type ArchivedChat } from '../../hooks/useChatPreviews'
 import { useApp } from './context'
 import { useAuthStore } from '../../stores/useAuthStore'
 import { useContactStore } from '../../stores/useContactStore'
+import { useFileStore } from '../../stores/useFileStore'
 import { supabase } from '../../lib/supabase'
+import * as nsfwjs from 'nsfwjs'
+
+// Loaded on the first upload, then reused.
+let modelPromise: Promise<nsfwjs.NSFWJS> | undefined
+
+async function isExplicit(file: File) {
+  modelPromise ??= nsfwjs.load()
+  const model = await modelPromise
+
+  // classify() needs an image element, so build one from the picked file.
+  const url = URL.createObjectURL(file)
+  try {
+    const img = new Image()
+    img.src = url
+    await img.decode()
+    const predictions = await model.classify(img)
+    return predictions.some(
+      (p) => (p.className === 'Sexy' || p.className === 'Porn' || p.className === 'Hentai') && p.probability > 0.6,
+    )
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}
 
 export function AppModals() {
   const { modal, closeModal } = useApp()
@@ -17,6 +43,7 @@ export function AppModals() {
   if (modal === 'profile') return <ProfileSheet centered={centered} onClose={closeModal} />
   if (modal === 'settings') return <SettingsSheet centered={centered} onClose={closeModal} />
   if (modal === 'contacts') return <ContactsSheet centered={centered} onClose={closeModal} />
+  if (modal === 'archived') return <ArchivedSheet centered={centered} onClose={closeModal} />
   return <LogoutSheet centered={centered} onClose={closeModal} />
 }
 
@@ -37,7 +64,7 @@ function ProfileSheet({ centered, onClose }: SheetProps) {
   const [avatarMissing, setAvatarMissing] = useState(false)
 
   const fileInputRef = useRef<HTMLInputElement>(null)
-  
+
   const uploadFile = useCallback(async (file: File) => {
     setStatus('uploading')
     setMessage('')
@@ -46,6 +73,18 @@ function ProfileSheet({ centered, onClose }: SheetProps) {
     if (!user) {
       setStatus('error')
       setMessage('You need to be logged in to upload a photo.')
+      return
+    }
+
+    try {
+      if (await isExplicit(file)) {
+        setStatus('error')
+        setMessage('That photo looks explicit, so it was not uploaded.')
+        return
+      }
+    } catch {
+      setStatus('error')
+      setMessage("Couldn't check that photo, so it was not uploaded.")
       return
     }
 
@@ -59,6 +98,7 @@ function ProfileSheet({ centered, onClose }: SheetProps) {
       setMessage(error.message)
       return
     }
+
     const { data } = supabase.storage.from('avatars').getPublicUrl(path)
     setAvatarUrl(`${data.publicUrl}?t=${Date.now()}`)
     setAvatarMissing(false)
@@ -112,6 +152,9 @@ function ProfileSheet({ centered, onClose }: SheetProps) {
           <button type="button" className="btn btn--secondary btn--block" onClick={() => openModal('settings')}>
             <Icon name="settings" size={18} /> Settings
           </button>
+          <button type="button" className="btn btn--secondary btn--block" onClick={() => openModal('archived')}>
+            <Icon name="archive" size={18} /> Archived chats
+          </button>
           <button type="button" className="btn btn--muted btn--block" onClick={() => openModal('logout')}>
             <Icon name="logout" size={18} /> Log out
           </button>
@@ -161,8 +204,11 @@ function ContactsSheet({ centered, onClose }: SheetProps) {
   const loaded = useContactStore((s) => s.loaded)
   const setContacts = useContactStore((s) => s.setContacts)
   const addContact = useContactStore((s) => s.addContact)
+  const removeContact = useContactStore((s) => s.removeContact)
 
   const [name, setName] = useState('')
+  // The contact waiting for "Remove?" to be confirmed, after a swipe.
+  const [pending, setPending] = useState<string | null>(null)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -223,6 +269,28 @@ function ContactsSheet({ centered, onClose }: SheetProps) {
     }
   }
 
+  const remove = async (username: string) => {
+    setPending(null)
+    const { data: { session } } = await supabase.auth.getSession()
+    if (!session) return setMsg({ ok: false, text: 'You need to be logged in.' })
+
+    // The store only keeps usernames, so look up the id first.
+    const { data: profile, error } = await supabase.from('profiles').select('id').eq('username', username).maybeSingle()
+    if (error || !profile) return setMsg({ ok: false, text: error?.message ?? `Couldn’t find ${username}.` })
+
+    const { error: deleteError, count } = await supabase
+      .from('contacts')
+      .delete({ count: 'exact' })
+      .eq('owner_id', session.user.id)
+      .eq('contact_id', profile.id)
+    if (deleteError) return setMsg({ ok: false, text: deleteError.message })
+    // RLS doesn't raise an error when it blocks a delete: it just deletes 0 rows.
+    if (count === 0) return setMsg({ ok: false, text: `Couldn’t remove ${username}.` })
+
+    removeContact(username)
+    setMsg({ ok: true, text: `${username} was removed from your contacts.` })
+  }
+
   return (
     <Sheet title="Contacts" onClose={onClose} centered={centered}>
       <form className="contacts__add" onSubmit={add} noValidate>
@@ -243,17 +311,125 @@ function ContactsSheet({ centered, onClose }: SheetProps) {
       <ul className="contacts__list">
         {!loaded && <li className="muted">Loading contacts…</li>}
         {loaded && contacts.length === 0 && <li className="muted">No contacts yet.</li>}
-        {contacts.map((n) => (
-          <li key={n} className="contacts__row" onClick={() => {
-            onClose()
-            navigate(`/app/chat/${n}`)
-          }}>
-            <Avatar name={n} tint="indigo" size={36} />
-            <strong>{n}</strong>
+        {contacts.map((n) =>
+          pending === n ? (
+            <li key={n} className="contacts__confirm">
+              <span>
+                Remove <strong>{n}</strong>?
+              </span>
+              <button type="button" className="btn btn--soft btn--sm" onClick={() => setPending(null)}>
+                Cancel
+              </button>
+              <button type="button" className="btn btn--primary btn--sm" onClick={() => remove(n)}>
+                Remove
+              </button>
+            </li>
+          ) : (
+            <li key={n}>
+              <SwipeRow direction="right" label="Remove" onSwipe={() => setPending(n)}>
+                <div className="contacts__row" onClick={() => {
+                  onClose()
+                  navigate(`/app/chat/${n}`)
+                }}>
+                  <Avatar name={n} tint="indigo" size={36} />
+                  <strong>{n}</strong>
+                </div>
+              </SwipeRow>
+            </li>
+          ),
+        )}
+      </ul>
+
+    </Sheet>
+  )
+}
+
+function ArchivedSheet({ centered, onClose }: SheetProps) {
+  const navigate = useNavigate()
+  const [chats, setChats] = useState<ArchivedChat[]>([])
+  const archivedFiles = useFileStore((s) => s.archived)
+  const restoreFile = useFileStore((s) => s.restoreFile)
+  const [loading, setLoading] = useState(true)
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
+
+  // Fetch the archived list each time the sheet opens.
+  useEffect(() => {
+    let cancelled = false
+    fetchArchived()
+      .then((result) => {
+        if (!cancelled) setChats(result)
+      })
+      .catch((error) => {
+        console.error('Unable to load archived chats:', error)
+        if (!cancelled) setMsg({ ok: false, text: 'Couldn’t load archived chats.' })
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const restore = async (chat: ArchivedChat) => {
+    const ok = await unarchiveChat(chat.id)
+    if (!ok) return setMsg({ ok: false, text: `Couldn’t unarchive ${chat.name}.` })
+    setChats((all) => all.filter((c) => c.id !== chat.id))
+    setMsg({ ok: true, text: `${chat.name} is back in your chats.` })
+  }
+
+  return (
+    <Sheet title="Archived" onClose={onClose} centered={centered}>
+      {msg && (
+        <p className={msg.ok ? 'status-msg status-msg--ok' : 'status-msg status-msg--err'} role="status">
+          {msg.text}
+        </p>
+      )}
+      <p className="eyebrow archived__label">Chats</p>
+      <ul className="contacts__list">
+        {loading && <li className="muted">Loading archived chats…</li>}
+        {!loading && chats.length === 0 && <li className="muted">No archived chats.</li>}
+        {chats.map((c) => (
+          <li key={c.id}>
+            <SwipeRow direction="right" label="Unarchive" onSwipe={() => restore(c)}>
+              <div
+                className="contacts__row"
+                onClick={() => {
+                  onClose()
+                  navigate(`/app/chat/${c.name}`)
+                }}
+              >
+                <Avatar name={c.name} tint="indigo" size={36} src={c.avatarUrl} />
+                <strong>{c.name}</strong>
+              </div>
+            </SwipeRow>
           </li>
         ))}
       </ul>
 
+      <p className="eyebrow archived__label">Files</p>
+      <ul className="contacts__list">
+        {archivedFiles.length === 0 && <li className="muted">No archived files.</li>}
+        {archivedFiles.map((f) => (
+          <li key={f.name}>
+            <SwipeRow
+              direction="right"
+              label="Restore"
+              onSwipe={() => {
+                restoreFile(f.name)
+                setMsg({ ok: true, text: `${f.name} is back in your shared files.` })
+              }}
+            >
+              <div className="contacts__row">
+                <span className="file-row__icon">
+                  <Icon name="file" size={18} />
+                </span>
+                <strong>{f.name}</strong>
+              </div>
+            </SwipeRow>
+          </li>
+        ))}
+      </ul>
     </Sheet>
   )
 }

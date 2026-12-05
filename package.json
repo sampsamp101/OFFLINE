@@ -11,6 +11,8 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",
+    "@tensorflow/tfjs": "^4.22.0",
+    "nsfwjs": "^4.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7",
@@ -24,5 +26,9 @@
     "oxlint": "^1.94.0",
     "typescript": "~7.0.2",
     "vite": "^8.4.0"
+  },
+  "allowScripts": {
+    "nsfwjs": false,
+    "core-js": false
   }
 }

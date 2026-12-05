@@ -53,6 +53,9 @@ export function AppLayout() {
               <button type="button" className="sidebar__link" onClick={() => setModal('profile')}>
                 <Icon name="profile" size={18} /> Profile
               </button>
+              <button type="button" className="sidebar__link" onClick={() => setModal('archived')}>
+                <Icon name="archive" size={18} /> Archived
+              </button>
             </nav>
             <div className="sidebar__chats">
               <span className="eyebrow sidebar__label">Recent chats</span>

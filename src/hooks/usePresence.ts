@@ -17,7 +17,6 @@ export function usePresence() {
         config: { private: true, presence: { key: session.user.id } },
       })
       channel = room
-
       room
         .on('presence', { event: 'sync' }, () => {
           usePresenceStore.getState().setOnlineIds(Object.keys(room.presenceState()))

@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { Icon } from '../../components/Icon'
+import { SwipeRow } from '../../components/SwipeRow'
 import { Switch } from '../../components/Switch'
-import { initialNotes, sharedFiles } from '../../data/mock'
+import { initialNotes } from '../../data/mock'
+import { useFileStore } from '../../stores/useFileStore'
 import { AppHeader } from './AppHeader'
 import { useApp } from './context'
 
@@ -9,6 +11,8 @@ export function AwayPage() {
   const { offline, setOffline } = useApp()
   const [notes, setNotes] = useState(initialNotes)
   const [draft, setDraft] = useState('')
+  const files = useFileStore((s) => s.files)
+  const archiveFile = useFileStore((s) => s.archiveFile)
 
   const addNote = (e: FormEvent) => {
     e.preventDefault()
@@ -34,14 +38,21 @@ export function AwayPage() {
           <h2>Things to mention</h2>
           <p className="muted">Your AI uses these notes when people message you.</p>
           <ul className="note-list">
-            {notes.map((n, i) => (
-              <li key={`${n}-${i}`} className="note card">
-                <span>{n}</span>
-                <button type="button" className="icon-btn icon-btn--ghost" onClick={() => setNotes((all) => all.filter((_, j) => j !== i))} aria-label={`Remove note: ${n}`}>
-                  <Icon name="close" size={16} />
-                </button>
-              </li>
-            ))}
+            {notes.map((n, i) => {
+              const remove = () => setNotes((all) => all.filter((_, j) => j !== i))
+              return (
+                <li key={`${n}-${i}`}>
+                  <SwipeRow direction="right" label="Delete" onSwipe={remove}>
+                    <div className="note card">
+                      <span>{n}</span>
+                      <button type="button" className="icon-btn icon-btn--ghost" onClick={remove} aria-label={`Remove note: ${n}`}>
+                        <Icon name="close" size={16} />
+                      </button>
+                    </div>
+                  </SwipeRow>
+                </li>
+              )
+            })}
           </ul>
           <form className="note-add" onSubmit={addNote}>
             <label className="sr-only" htmlFor="note-input">
@@ -58,13 +69,18 @@ export function AwayPage() {
           <h2>Shared files</h2>
           <p className="muted">People can get these from your AI while you’re away.</p>
           <ul className="file-list">
-            {sharedFiles.map((f) => (
-              <li key={f.name} className="file-row card">
-                <span className="file-row__icon">
-                  <Icon name="file" size={18} />
-                </span>
-                <strong>{f.name}</strong>
-                <span className={`pill pill--sm pill--${f.tone}`}>{f.audience}</span>
+            {files.length === 0 && <li className="muted">No shared files.</li>}
+            {files.map((f) => (
+              <li key={f.name}>
+                <SwipeRow direction="right" label="Archive" onSwipe={() => archiveFile(f.name)}>
+                  <div className="file-row card">
+                    <span className="file-row__icon">
+                      <Icon name="file" size={18} />
+                    </span>
+                    <strong>{f.name}</strong>
+                    <span className={`pill pill--sm pill--${f.tone}`}>{f.audience}</span>
+                  </div>
+                </SwipeRow>
               </li>
             ))}
           </ul>

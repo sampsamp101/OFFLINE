@@ -22,6 +22,7 @@ const paths = {
   globe: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18',
   sparkle: 'M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z',
   check: 'M5 12l5 5 9-10',
+  archive: 'M3 4h18v4H3zM5 8v12h14V8M10 12h4',
 } as const
 
 export type IconName = keyof typeof paths
