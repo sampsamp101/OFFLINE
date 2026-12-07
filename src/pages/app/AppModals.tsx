@@ -349,6 +349,14 @@ function ArchivedSheet({ centered, onClose }: SheetProps) {
   const [chats, setChats] = useState<ArchivedChat[]>([])
   const archivedFiles = useFileStore((s) => s.archived)
   const restoreFile = useFileStore((s) => s.restoreFile)
+  const loadFiles = useFileStore((s) => s.load)
+
+  // Archived files live in Supabase Storage; refresh them when the sheet opens.
+  useEffect(() => {
+    loadFiles().then((error) => {
+      if (error) console.error('Unable to load archived files:', error)
+    })
+  }, [loadFiles])
   const [loading, setLoading] = useState(true)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
 
@@ -415,9 +423,9 @@ function ArchivedSheet({ centered, onClose }: SheetProps) {
             <SwipeRow
               direction="right"
               label="Restore"
-              onSwipe={() => {
-                restoreFile(f.name)
-                setMsg({ ok: true, text: `${f.name} is back in your shared files.` })
+              onSwipe={async () => {
+                const error = await restoreFile(f.name)
+                setMsg(error ? { ok: false, text: `Couldn’t restore ${f.name}: ${error}` } : { ok: true, text: `${f.name} is back in your shared files.` })
               }}
             >
               <div className="contacts__row">

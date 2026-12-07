@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { supabase } from './lib/supabase'
 import { useAuthStore } from './stores/useAuthStore'
 import { useContactStore } from './stores/useContactStore'
+import { useFileStore } from './stores/useFileStore'
 import { Landing } from './pages/Landing'
 import { AppLayout } from './pages/app/AppLayout'
 import { AwayPage } from './pages/app/AwayPage'
@@ -19,6 +20,8 @@ export default function App() {
       useAuthStore.getState().setUser(user)
       // Logged out, or a different user logged in: forget the previous user's contacts.
       if (useContactStore.getState().ownerId !== (user?.id ?? null)) useContactStore.getState().clear()
+      // Same for shared files.
+      if (useFileStore.getState().ownerId !== (user?.id ?? null)) useFileStore.getState().clear()
     })
     return () => data.subscription.unsubscribe()
   }, [])
