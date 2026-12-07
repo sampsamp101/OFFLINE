@@ -2,14 +2,14 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'r
 import { Icon } from '../../components/Icon'
 import { SwipeRow } from '../../components/SwipeRow'
 import { Switch } from '../../components/Switch'
-import { initialNotes } from '../../data/mock'
+import { useNotes } from '../../hooks/useNotes'
 import { useFileStore } from '../../stores/useFileStore'
 import { AppHeader } from './AppHeader'
 import { useApp } from './context'
 
 export function AwayPage() {
   const { offline, setOffline } = useApp()
-  const [notes, setNotes] = useState(initialNotes)
+  const { notes, loaded: notesLoaded, error: notesError, addNote: saveNote, removeNote } = useNotes()
   const [draft, setDraft] = useState('')
   const files = useFileStore((s) => s.files)
   const loaded = useFileStore((s) => s.loaded)
@@ -47,8 +47,8 @@ export function AwayPage() {
     e.preventDefault()
     const text = draft.trim()
     if (!text) return
-    setNotes((n) => [...n, text])
     setDraft('')
+    saveNote(text)
   }
 
   return (
@@ -66,15 +66,22 @@ export function AwayPage() {
         <section className="away-section">
           <h2>Things to mention</h2>
           <p className="muted">Your AI uses these notes when people message you.</p>
+          {notesError && (
+            <p className="status-msg status-msg--err" role="status">
+              {notesError}
+            </p>
+          )}
           <ul className="note-list">
-            {notes.map((n, i) => {
-              const remove = () => setNotes((all) => all.filter((_, j) => j !== i))
+            {!notesLoaded && <li className="muted">Loading notes…</li>}
+            {notesLoaded && notes.length === 0 && <li className="muted">No notes yet.</li>}
+            {notes.map((n) => {
+              const remove = () => removeNote(n.id)
               return (
-                <li key={`${n}-${i}`}>
+                <li key={n.id}>
                   <SwipeRow direction="right" label="Delete" onSwipe={remove}>
                     <div className="note card">
-                      <span>{n}</span>
-                      <button type="button" className="icon-btn icon-btn--ghost" onClick={remove} aria-label={`Remove note: ${n}`}>
+                      <span>{n.text}</span>
+                      <button type="button" className="icon-btn icon-btn--ghost" onClick={remove} aria-label={`Remove note: ${n.text}`}>
                         <Icon name="close" size={16} />
                       </button>
                     </div>
@@ -87,7 +94,7 @@ export function AwayPage() {
             <label className="sr-only" htmlFor="note-input">
               New note
             </label>
-            <input id="note-input" className="field__input field__input--surface" placeholder="Add something to mention" value={draft} onChange={(e) => setDraft(e.target.value)} />
+            <input id="note-input" className="field__input field__input--surface" placeholder="Add something to mention" maxLength={300} value={draft} onChange={(e) => setDraft(e.target.value)} />
             <button type="submit" className="btn btn--soft btn--sm">
               <Icon name="plus" size={16} /> Add
             </button>
