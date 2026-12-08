@@ -31,13 +31,16 @@ interface MessageRow {
   sender_id: string
   text: string
   created_at: string
+  is_ai?: boolean
 }
 
 // Turn a database row into the shape ChatBubble draws.
 function toMessage(row: MessageRow, myId: string): Message {
   return {
     id: row.id,
-    kind: row.sender_id === myId ? 'me' : 'them',
+    // An AI reply sent for me shows on my side as "AI reply"; one sent for them stays on their side.
+    kind: row.sender_id === myId ? (row.is_ai ? 'ai' : 'me') : 'them',
+    ai: row.is_ai ?? false,
     text: row.text,
     time: new Date(row.created_at).toLocaleTimeString('en-GB', { hour12: false }),
   }
@@ -57,6 +60,7 @@ function ChatThread({ contact }: { contact: Contact }) {
   // Load the saved conversation when the chat opens.
   useEffect(() => {
     let cancelled = false
+    let dbChannel: ReturnType<typeof supabase.channel> | null = null
 
     const load = async () => {
       const { data: { session } } = await supabase.auth.getSession()
@@ -70,7 +74,7 @@ function ChatThread({ contact }: { contact: Contact }) {
       // Rows I sent to them, or they sent to me, oldest first.
       const { data, error } = await supabase
         .from('messages')
-        .select('id, sender_id, text, created_at')
+        .select('id, sender_id, text, created_at, is_ai')
         .or(`and(sender_id.eq.${me},receiver_id.eq.${them}),and(sender_id.eq.${them},receiver_id.eq.${me})`)
         .order('created_at')
       if (error) return console.error('Unable to load messages:', error.message)
@@ -86,13 +90,33 @@ function ChatThread({ contact }: { contact: Contact }) {
         // Add it only if it isn't on screen already.
         setMessages((m) => (m.some((x) => x.id === incoming.id) ? m : [...m, incoming]))
       })
+
+      // Messages the server writes (AI auto-replies) never go through the broadcast above,
+      // so also listen for new rows sent to me by this contact.
+      dbChannel = supabase
+        .channel(`db-chat:${me}:${them}`)
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `receiver_id=eq.${me}` }, ({ new: row }) => {
+          const r = row as MessageRow & { receiver_id: string }
+          if (r.sender_id !== them) return
+          const incoming = toMessage(r, me)
+          setMessages((m) => (m.some((x) => x.id === incoming.id) ? m : [...m, incoming]))
+        })
+        // AI replies the server sent for me (while I'm offline) to this contact.
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `sender_id=eq.${me}` }, ({ new: row }) => {
+          const r = row as MessageRow & { receiver_id: string }
+          if (!r.is_ai || r.receiver_id !== them) return
+          const incoming = toMessage(r, me)
+          setMessages((m) => (m.some((x) => x.id === incoming.id) ? m : [...m, incoming]))
+        })
+        .subscribe()
     }
     load()
-    // Leaving this chat: hang up the channel.
+    // Leaving this chat: hang up the channels.
     return () => {
       cancelled = true
       chatRef.current?.leave()
       chatRef.current = null
+      if (dbChannel) supabase.removeChannel(dbChannel)
     }
   }, [contact.name])
 
@@ -106,7 +130,7 @@ function ChatThread({ contact }: { contact: Contact }) {
     const { data, error } = await supabase
       .from('messages')
       .insert({ receiver_id: ids.them, text })
-      .select('id, sender_id, text, created_at')
+      .select('id, sender_id, text, created_at, is_ai')
       .single()
     if (error) {
       console.error('Unable to send message:', error.message)

@@ -2,9 +2,10 @@ import type { Message } from '../data/mock'
 import { Icon } from './Icon'
 
 export function ChatBubble({ message }: { message: Message }) {
-  const { kind, text, time, file } = message
+  const { kind, text, time, file, ai } = message
   const mine = kind !== 'them'
-  const label = kind === 'ai' ? (file ? '✦ AI reply · shared a file' : '✦ AI reply') : kind === 'me' ? 'You' : null
+  const aiLabel = file ? '✦ AI reply · shared a file' : '✦ AI reply'
+  const label = kind === 'ai' || ai ? aiLabel : kind === 'me' ? 'You' : null
 
   return (
     <div className={`bubble-row ${mine ? 'bubble-row--mine' : ''}`}>

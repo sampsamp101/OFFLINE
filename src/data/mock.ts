@@ -9,6 +9,8 @@ export interface Message {
   text: string
   time: string
   file?: string
+  /** Written by the AI (messages.is_ai). */
+  ai?: boolean
 }
 
 export interface Contact {
